@@ -20,7 +20,7 @@ const ResourceForm = ({ onAdd }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.title.trim()) {
-      return alert("Vui lòng nhập tiêu đề");
+      return; // HTML5 validation sẽ xử lý
     }
     setSubmitting(true);
     await onAdd(form);

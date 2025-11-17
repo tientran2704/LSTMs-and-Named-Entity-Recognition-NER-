@@ -40,3 +40,12 @@ logs/
 *.tmp
 *.temp
 
+# Gradle (if any)
+.gradle/
+build/
+*.gradle
+.gradle-wrapper/
+
+# Git
+.git/
+

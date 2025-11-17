@@ -9,7 +9,15 @@ const typeLabel = {
   other: "Khác"
 };
 
-const ResourceList = ({ resources, onDelete }) => {
+const ResourceList = ({ resources, onDelete, isAuthenticated }) => {
+  if (!isAuthenticated) {
+    return (
+      <p className="empty-text">
+        Vui lòng đăng nhập để xem tài nguyên của bạn.
+      </p>
+    );
+  }
+
   if (!resources.length) {
     return (
       <p className="empty-text">
