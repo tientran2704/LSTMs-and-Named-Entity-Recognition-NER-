@@ -15,7 +15,8 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [loading, setLoading] = useState(true);
 
-  const API_URL = import.meta.env.VITE_API_URL || "/api";
+  // Base URL của backend (Render: đặt VITE_API_URL = https://<backend>.onrender.com)
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
   // Kiểm tra token khi component mount
   useEffect(() => {
@@ -23,10 +24,10 @@ export const AuthProvider = ({ children }) => {
       const storedToken = localStorage.getItem("token");
       if (storedToken) {
         try {
-          const res = await fetch(`${API_URL}/auth/me`, {
+          const res = await fetch(`${API_URL}/api/auth/me`, {
             headers: {
-              Authorization: `Bearer ${storedToken}`
-            }
+              Authorization: `Bearer ${storedToken}`,
+            },
           });
 
           if (res.ok) {
@@ -51,13 +52,19 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     try {
-      const res = await fetch(`${API_URL}/auth/login`, {
+      const res = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({ username, password }),
       });
 
-      const data = await res.json();
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(text || "Server trả về dữ liệu không hợp lệ");
+      }
 
       if (!res.ok) {
         throw new Error(data.message || "Đăng nhập thất bại");
@@ -74,13 +81,19 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (username, email, password) => {
     try {
-      const res = await fetch(`${API_URL}/auth/register`, {
+      const res = await fetch(`${API_URL}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, email, password })
+        body: JSON.stringify({ username, email, password }),
       });
 
-      const data = await res.json();
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(text || "Server trả về dữ liệu không hợp lệ");
+      }
 
       if (!res.ok) {
         throw new Error(data.message || "Đăng ký thất bại");
@@ -105,9 +118,8 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
-    isAuthenticated: !!token
+    isAuthenticated: !!token,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
-
